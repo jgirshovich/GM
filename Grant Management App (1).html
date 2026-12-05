@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Grant Management — St. Anne's Catholic School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --surface:#ffffff;
+    --surface-2:#efece4;
+    --ink:#1c2433;
+    --ink-2:#3d4658;
+    --muted:#5c6577;
+    --line:#d9d3c3;
+    --navy:#1b2a4a;
+    --navy-ink:#ffffff;
+    --gold:#a97e1f;
+    --gold-soft:#f3e8c8;
+    --green:#1e6b3a;
+    --green-soft:#dcefe2;
+    --amber:#8a5a00;
+    --amber-soft:#fbeecb;
+    --red:#9c2b1e;
+    --red-soft:#f9ded9;
+    --blue-soft:#dde6f5;
+    --focus:#b8860b;
+    --shadow:0 1px 3px rgba(27,42,74,.10),0 4px 14px rgba(27,42,74,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12151c;
+      --surface:#1c212d;
+      --surface-2:#252b3a;
+      --ink:#eef0f4;
+      --ink-2:#c9cedb;
+      --muted:#a7aec0;
+      --line:#39415a;
+      --navy:#2c3d63;
+      --gold:#d9b45c;
+      --gold-soft:#3a331d;
+      --green:#7fc996;
+      --green-soft:#1d3325;
+      --amber:#eec27a;
+      --amber-soft:#3a2f16;
+      --red:#f0a196;
+      --red-soft:#3d211d;
+      --blue-soft:#263453;
+      --focus:#e8c766;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:18px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"Lora",Georgia,serif;line-height:1.25;margin:0}
+  a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+  @media (prefers-color-scheme: dark){ a{color:var(--gold)} }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px 64px}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:var(--navy);color:var(--navy-ink);
+    padding:30px 0 26px;margin-bottom:26px;
+  }
+  header.top .wrap{padding-bottom:0}
+  .school-line{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d9b45c;margin:0 0 8px}
+  header.top h1{font-size:clamp(30px,5vw,42px);font-weight:700;color:#fff}
+  header.top p.lede{margin:12px 0 0;max-width:44em;font-size:19px;color:#dfe4ef}
+  .top-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .top-meta span{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:7px 14px;font-size:15.5px;font-weight:600;color:#fff;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .stat .num{font-family:"Lora",Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
+  .stat .lbl{font-size:15.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .stat.alert .num{color:var(--amber)}
+
+  /* ---------- Sync status & sheet connection ---------- */
+  .sync-line{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:600;color:var(--muted);margin:0 0 18px}
+  .sync-line .dot{width:11px;height:11px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+  .sync-line.ok{color:var(--green)}
+  .sync-line.ok .dot{background:var(--green)}
+  .sync-line.err{color:var(--red)}
+  .sync-line.err .dot{background:var(--red)}
+  .sheet-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .sheet-row input{flex:1 1 300px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);min-height:48px}
+  .sheet-note{font-size:15.5px;color:var(--muted);margin:12px 0 0}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .tab-btn{
+    border:2px solid var(--navy);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:10px 20px;font-weight:700;font-size:17px;cursor:pointer;min-height:48px;
+  }
+  .tab-btn[aria-selected="true"]{background:var(--navy);color:#fff}
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* ---------- Cards & sections ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card + .card{margin-top:16px}
+  .section-head{margin:28px 0 14px}
+  .section-head h2{font-size:26px}
+  .section-head p{margin:6px 0 0;color:var(--ink-2);max-width:46em}
+
+  .erate{border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--surface) 55%)}
+  .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .badge{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14.5px;font-weight:700}
+  .badge.active{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+  .badge.gold{background:var(--gold-soft);color:var(--amber);border:1px solid var(--gold)}
+  .badge.stage{background:var(--blue-soft);color:var(--navy);border:1px solid var(--navy)}
+  @media (prefers-color-scheme: dark){ .badge.stage{color:var(--ink)} .badge.gold{color:var(--gold)} }
+  .erate h2{font-size:27px}
+  .erate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin:14px 0 4px}
+  .erate-grid div{padding:8px 0;border-top:1px solid var(--line)}
+  .erate-grid dt{font-size:14.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .erate-grid dd{margin:2px 0 0;font-weight:600;font-size:18px}
+  .big-discount{font-family:"Lora",Georgia,serif;font-size:52px;font-weight:700;line-height:1;color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .big-discount{color:var(--gold)} }
+
+  ul.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+  ul.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  ul.steps .dot{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+  ul.steps li.done .dot{background:var(--green)}
+  ul.steps p{margin:0}
+  ul.steps .t{font-weight:700}
+  ul.steps .d{color:var(--ink-2);font-size:16.5px}
+
+  /* ---------- Pipeline ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .toolbar label{font-weight:700;font-size:16px}
+  .toolbar select{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface);min-height:48px}
+  .btn{
+    border:2px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;
+    padding:10px 18px;font-weight:700;cursor:pointer;min-height:48px;font-size:16.5px;
+  }
+  .btn.secondary{background:var(--surface);color:var(--ink)}
+  .btn.small{min-height:44px;padding:7px 14px;font-size:15.5px}
+  .btn.danger{border-color:var(--red);background:transparent;color:var(--red)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:active{transform:translateY(1px)}
+
+  .grant{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);padding:20px 22px}
+  .grant + .grant{margin-top:14px}
+  .grant h3{font-size:22px;margin-bottom:4px}
+  .grant .funder{color:var(--muted);font-weight:600;font-size:16px}
+  .grant .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0;font-size:16.5px}
+  .grant .meta b{font-weight:700}
+  .grant .notes{color:var(--ink-2);margin:8px 0 0}
+  .progress{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+  .progress span{flex:1 1 90px;text-align:center;font-size:13.5px;font-weight:700;padding:7px 4px;border-radius:8px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+  .progress span.done{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+  .progress span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .progress span.gate.on{background:var(--gold);color:#1c2433;border-color:var(--gold)}
+  .grant .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .gate-note{background:var(--amber-soft);border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:16.5px}
+  .gate-note b{color:var(--amber)}
+  @media (prefers-color-scheme: dark){ .gate-note b{color:var(--gold)} }
+
+  /* ---------- Forms ---------- */
+  form.add{background:var(--surface);border:2px dashed var(--gold);border-radius:var(--radius);padding:20px 22px;margin-bottom:18px}
+  form.add h3{font-size:21px;margin-bottom:12px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-weight:700;font-size:16px}
+  .field input,.field select,.field textarea{
+    border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);min-height:48px;width:100%;
+  }
+  .field textarea{min-height:88px;resize:vertical}
+  .field .hint{font-size:15px;color:var(--muted)}
+
+  /* ---------- Source cards ---------- */
+  .source h3{font-size:21px}
+  .source .fit{margin:10px 0 0}
+  .source .fit b{color:var(--green)}
+  .source .check{margin:6px 0 0;color:var(--ink-2);font-size:16.5px}
+  .source .go{margin-top:14px}
+
+  /* ---------- Profile ---------- */
+  .profile-field{margin-bottom:18px}
+  .profile-field label{display:block;font-weight:700;font-size:17px;margin-bottom:4px}
+  .profile-field .why{font-size:15.5px;color:var(--muted);margin:0 0 8px}
+  .profile-field textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);min-height:96px;resize:vertical}
+  .profile-field .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;z-index:50;
+    box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:16.5px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:15.5px}
+  footer p{margin:4px 0}
+  .empty{border:2px dashed var(--line);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted);background:var(--surface)}
+
+  @media (max-width:760px){
+    .stats{grid-template-columns:1fr 1fr}
+    .erate-grid,.form-grid{grid-template-columns:1fr}
+    .progress span{flex:1 1 30%}
+    body{font-size:17.5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .toast{transition:none}
+    .btn:active{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="school-line">St. Anne's Catholic School · Rock Hill, SC</p>
+    <h1>Grant Management</h1>
+    <p class="lede">One place to track every grant and funding program — what's being researched, what's being drafted, and what is waiting on Diocese of Charleston (DOC) approval before it can go out the door.</p>
+    <div class="top-meta">
+      <span>Diocese of Charleston approval required before submitting</span>
+      <span>Focus: technology first, open to all funding</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p class="sync-line" id="syncStatus"><span class="dot" aria-hidden="true"></span><span id="syncStatusText">Saved in this browser only — sheet not connected</span></p>
+
+  <!-- Stats -->
+  <div class="stats" role="region" aria-label="Pipeline summary">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Programs tracked</div></div>
+    <div class="stat"><div class="num" id="statValue">$0</div><div class="lbl">Potential value in pipeline</div></div>
+    <div class="stat alert"><div class="num" id="statGate">0</div><div class="lbl">Waiting on DOC approval</div></div>
+    <div class="stat"><div class="num" id="statActive">0</div><div class="lbl">Active / awarded</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" role="tablist" aria-label="Grant manager sections">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="pipeline" id="tab-pipeline">Pipeline</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="find" id="tab-find">Find Grants</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="profile" id="tab-profile">School Profile</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="doc" id="tab-doc">DOC Approval</button>
+  </div>
+
+  <!-- ============ PIPELINE ============ -->
+  <section class="panel active" id="panel-pipeline" role="tabpanel" aria-labelledby="tab-pipeline">
+
+    <article class="card" aria-labelledby="sheet-h">
+      <h2 id="sheet-h" style="font-size:22px">Sheet connection</h2>
+      <p style="margin:8px 0 0">Connect the “St. Anne's Grant Manager” Google Sheet so your pipeline and school profile are saved there and shared across your devices. The app always keeps a copy in this browser too, so nothing is lost if the sheet can't be reached.</p>
+      <label for="sheetUrl" style="display:block;font-weight:700;font-size:16px;margin-top:14px">Apps Script web app URL</label>
+      <div class="sheet-row">
+        <input id="sheetUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        <button class="btn" id="sheetConnect" type="button">Connect / Save</button>
+      </div>
+      <p class="sheet-note">Where the URL comes from: in the Sheet, go to Extensions → Apps Script and paste in the Code.gs file, then choose Deploy → New deployment → Web app. Set “Execute as” to Me and “Who has access” to Anyone, click Deploy, and copy the web app URL — it ends in /exec. Paste it here once; the app remembers it on this device.</p>
+    </article>
+
+    <article class="card erate" aria-labelledby="erate-h">
+      <div class="badge-row">
+        <span class="badge active">● Active program</span>
+        <span class="badge gold">Managed by E-Rate Elite</span>
+        <span class="badge gold">Contracted through the DOC</span>
+      </div>
+      <h2 id="erate-h">E-Rate — our anchor program</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 36px;align-items:flex-start;margin-top:10px">
+        <div>
+          <div class="big-discount">40%</div>
+          <div style="font-weight:600;color:var(--ink-2)">discount on annual<br>internet service</div>
+        </div>
+        <dl class="erate-grid" style="flex:1 1 320px;margin-top:0">
+          <div><dt>Also covers</dt><dd>Discounts on internet-related equipment</dd></div>
+          <div><dt>Management company</dt><dd>E-Rate Elite</dd></div>
+          <div><dt>Annual rhythm</dt><dd>Meet with E-Rate Elite, review internet costs, submit forms</dd></div>
+          <div><dt>Federal program</dt><dd>USAC / FCC Schools &amp; Libraries Program — discounts run 20–90% nationally; ours is 40%</dd></div>
+        </dl>
+      </div>
+      <ul class="steps" aria-label="E-Rate annual cycle">
+        <li class="done"><span class="dot" aria-hidden="true">✓</span><p><span class="t">Annual meeting — </span><span class="d">Sit down with E-Rate Elite and go over the school's internet costs for the year.</span></p></li>
+        <li class="done"><span class="dot" aria-hidden="true">✓</span><p><span class="t">Forms submitted — </span><span class="d">Filing handled with E-Rate Elite each cycle, under the DOC contract.</span></p></li>
+        <li><span class="dot" aria-hidden="true">3</span><p><span class="t">Watch for equipment needs — </span><span class="d">When switches, access points, or cabling come up, check E-Rate eligibility before buying outright.</span></p></li>
+      </ul>
+      <p style="margin:16px 0 0"><a href="https://www.usac.org/e-rate/get-started/" target="_blank" rel="noopener">USAC E-Rate: Get Started ↗</a> &nbsp;·&nbsp; <a href="https://www.fcc.gov/general/e-rate-schools-libraries-usf-program" target="_blank" rel="noopener">FCC E-Rate overview ↗</a></p>
+    </article>
+
+    <div class="section-head">
+      <h2>Grant pipeline</h2>
+      <p>Every opportunity moves through the same stages. Nothing can jump from drafting to submitted — it stops at <strong>Needs DOC Approval</strong> first, because the diocese oversees all grant submissions.</p>
+    </div>
+
+    <div class="toolbar">
+      <label for="filterFocus">Show:</label>
+      <select id="filterFocus">
+        <option value="all">All grants</option>
+        <option value="Technology">Technology</option>
+        <option value="STEM">STEM</option>
+        <option value="General">General / any purpose</option>
+        <option value="Facilities">Facilities</option>
+        <option value="Tuition assistance">Tuition assistance</option>
+      </select>
+      <button class="btn" id="toggleAdd" aria-expanded="false">+ Add a grant</button>
+      <button class="btn secondary" id="exportCsv">Download pipeline (CSV)</button>
+    </div>
+
+    <form class="add" id="addForm" hidden>
+      <h3>Add a grant to track</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fName">Grant / program name *</label>
+          <input id="fName" required placeholder="e.g. Duke Energy Foundation Community Grant">
+        </div>
+        <div class="field">
+          <label for="fFunder">Funder</label>
+          <input id="fFunder" placeholder="e.g. Duke Energy Foundation">
+        </div>
+        <div class="field">
+          <label for="fAmount">Amount (if known)</label>
+          <input id="fAmount" type="number" min="0" step="any" placeholder="e.g. 10000">
+          <span class="hint">Leave blank if the award varies or isn't published.</span>
+        </div>
+        <div class="field">
+          <label for="fDeadline">Deadline</label>
+          <input id="fDeadline" type="date">
+          <span class="hint">Leave blank for rolling deadlines — note it below.</span>
+        </div>
+        <div class="field">
+          <label for="fFocus">Focus area</label>
+          <select id="fFocus">
+            <option>Technology</option>
+            <option>STEM</option>
+            <option>General</option>
+            <option>Facilities</option>
+            <option>Tuition assistance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fLink">Link to the opportunity</label>
+          <input id="fLink" type="url" placeholder="https://…">
+        </div>
+        <div class="field full">
+          <label for="fNotes">Notes — fit, eligibility, what you'd use it for</label>
+          <textarea id="fNotes" placeholder="Why this fits St. Anne's, anything to verify, who to call…"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button type="submit" class="btn">Add to pipeline</button>
+        <button type="button" class="btn secondary" id="cancelAdd">Cancel</button>
+      </div>
+    </form>
+
+    <div id="grantList"></div>
+    <div class="empty" id="emptyList" hidden>No grants match that filter yet. Add one above, or check the <strong>Find Grants</strong> tab for places to look.</div>
+  </section>
+
+  <!-- ============ FIND GRANTS ============ -->
+  <section class="panel" id="panel-find" role="tabpanel" aria-labelledby="tab-find">
+    <div class="section-head" style="margin-top:6px">
+      <h2>Where to look</h2>
+      <p>Five starting places, checked December 4, 2026. Amounts and deadlines change every cycle — always confirm on the funder's own page before counting on a number. Tap <strong>Add to pipeline</strong> on any of them to start tracking it.</p>
+    </div>
+
+    <article class="card source">
+      <div class="badge-row"><span class="badge stage">Diocese of Charleston · Foundation</span><span class="badge gold">2027 cycle opens June 1, 2027</span></div>
+      <h3>Catholic Community Foundation of South Carolina — Faith and Future Sustainability Endowment Fund</h3>
+      <p>This fund awards grants to <strong>Diocese of Charleston Catholic schools</strong> for <strong>technology updates</strong>, plus structural and environmental measures. In the 2026 cycle, grants ran from <strong>$1,000 to $25,000</strong>.</p>
+      <p class="fit"><b>Fit for St. Anne's:</b> St. Anne's is a Diocese of Charleston school, and technology updates are squarely what this fund exists for — the most direct match on this page.</p>
+      <p class="check">Applications for the 2027 cycle open <strong>June 1–30, 2027</strong> — put the draft together in the spring so it can clear DOC approval before the window opens.</p>
+      <div class="go" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn secondary small" style="text-decoration:none;display:inline-flex;align-items:center" href="https://catholicfoundationsc.org/grant-applications" target="_blank" rel="noopener">Open grant applications page ↗</a>
+        <button class="btn small" data-add-source="ccfsc">Add to pipeline</button>
+      </div>
+    </article>
+
+    <article class="card source">
+      <div class="badge-row"><span class="badge stage">Federal · State</span><span class="badge gold">Technology fit: strong</span></div>
+      <h3>South Carolina Dept. of Education — Innovation Grant</h3>
+      <p>State funding for innovative pilot projects. SCDE lists <strong>all South Carolina schools — plus nonprofit and for-profit entities — as eligible</strong>, with about <strong>$9,000,000</strong> in total funding in recent cycles. Projects are judged on measurable benchmarks and closing achievement gaps in reading and math.</p>
+      <p class="fit"><b>Fit for St. Anne's:</b> A technology pilot with measurable student outcomes — for example, a classroom tech or STEM initiative with before/after benchmarks — matches how this grant is scored.</p>
+      <p class="check">⚠ Check first: the most recent listed cycle closed June 30, 2026. Watch the SCDE page for the next cycle announcement before drafting anything.</p>
+      <div class="go" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn secondary small" style="text-decoration:none;display:inline-flex;align-items:center" href="https://ed.sc.gov/finance/grants/scde-grant-opportunities/fy-202526-innovation-grant/" target="_blank" rel="noopener">Open SCDE grant page ↗</a>
+        <button class="btn small" data-add-source="scde">Add to pipeline</button>
+      </div>
+    </article>
+
+    <article class="card source">
+      <div class="badge-row"><span class="badge stage">Foundation · South Carolina</span><span class="badge gold">Rolling — no fixed deadline</span></div>
+      <h3>Duke Energy Foundation — Community Grants (SC)</h3>
+      <p>Local grants of <strong>up to $10,000</strong> for schools and nonprofits in Duke Energy's South Carolina service territory. Priorities include <strong>STEM education and workforce readiness</strong>, and applications are reviewed on a rolling basis.</p>
+      <p class="fit"><b>Fit for St. Anne's:</b> Rock Hill sits in Duke Energy territory. A STEM or coding project with clear student outcomes is the natural ask at this size.</p>
+      <p class="check">⚠ Check first: confirm St. Anne's eligibility as a private school applicant on the foundation's current guidelines — some cycles route school applications through districts or partner nonprofits.</p>
+      <div class="go" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn secondary small" style="text-decoration:none;display:inline-flex;align-items:center" href="https://grantedai.com/grants/community-grants-south-carolina-duke-energy-foundation-85a42651" target="_blank" rel="noopener">View grant listing ↗</a>
+        <button class="btn small" data-add-source="duke">Add to pipeline</button>
+      </div>
+    </article>
+
+    <article class="card source">
+      <div class="badge-row"><span class="badge stage">Federal · All agencies</span><span class="badge gold">Free · Set up saved searches</span></div>
+      <h3>Grants.gov — the federal front door</h3>
+      <p>The central portal for discretionary federal grants across 26 agencies. Most federal K-12 money flows to public districts, so expect a low hit rate — but the <strong>Save Search</strong> feature will email you when a new opportunity matches your keywords and eligibility, which makes it worth a one-time setup.</p>
+      <p class="fit"><b>Fit for St. Anne's:</b> Set saved searches for “education technology,” “STEM,” and “private school” with nonprofit eligibility, then let it come to you instead of checking by hand.</p>
+      <p class="check">Tip: read the synopsis first — due date, award size, and eligibility are all there. If the synopsis doesn't fit, skip the full notice.</p>
+      <div class="go" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn secondary small" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.grants.gov/help/search-grants/search-grants-tab" target="_blank" rel="noopener">How to search Grants.gov ↗</a>
+        <button class="btn small" data-add-source="grantsgov">Add to pipeline</button>
+      </div>
+    </article>
+
+    <article class="card source">
+      <div class="badge-row"><span class="badge stage">Diocese · Internal</span><span class="badge gold">Ask first</span></div>
+      <h3>The Diocese of Charleston itself</h3>
+      <p>The DOC already contracts E-Rate Elite on the school's behalf and approves every grant submission — which makes the diocese a source, not just a gate. Diocesan offices often hear about Catholic-school funding, shared purchasing, and foundation relationships that never reach a public listing.</p>
+      <p class="fit"><b>Fit for St. Anne's:</b> One conversation — “What grants does the diocese already track or recommend for school technology?” — could hand you a vetted list and clarify exactly how the approval step works.</p>
+      <p class="check">Suggested first step: raise it at the next E-Rate Elite meeting, since that relationship already runs through the DOC.</p>
+    </article>
+  </section>
+
+  <!-- ============ SCHOOL PROFILE ============ -->
+  <section class="panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+    <div class="section-head" style="margin-top:6px">
+      <h2>School profile — write it once, reuse it everywhere</h2>
+      <p>Nearly every application asks for the same things: mission, enrollment, who you serve, and what you need. Fill these in once and copy them into each application instead of rewriting them. The starter text below is a prompt, not finished copy — replace it with St. Anne's real wording and numbers.</p>
+    </div>
+
+    <div class="card">
+      <div class="profile-field">
+        <label for="pMission">Mission statement</label>
+        <p class="why">Asked on almost every application, usually in the first three questions.</p>
+        <textarea id="pMission" placeholder="Paste St. Anne's mission statement exactly as it appears on the school website or handbook."></textarea>
+        <div class="row"><button class="btn secondary small" data-copy="pMission">Copy</button></div>
+      </div>
+
+      <div class="profile-field">
+        <label for="pAbout">About the school — grades, enrollment, community</label>
+        <p class="why">The standard “describe your organization” answer: grades served (K3–8), enrollment, Rock Hill community, anything distinctive.</p>
+        <textarea id="pAbout" placeholder="e.g. St. Anne's Catholic School serves students in grades … in Rock Hill, SC, with an enrollment of …"></textarea>
+        <div class="row"><button class="btn secondary small" data-copy="pAbout">Copy</button></div>
+      </div>
+
+      <div class="profile-field">
+        <label for="pTech">Technology needs statement</label>
+        <p class="why">Your strongest reusable paragraph: current setup, the gap, and what funding would change for students.</p>
+        <textarea id="pTech" placeholder="Describe the need in plain terms — devices, network, software — and tie it to student learning, not just equipment. Funders fund outcomes."></textarea>
+        <div class="row"><button class="btn secondary small" data-copy="pTech">Copy</button></div>
+      </div>
+
+      <div class="profile-field">
+        <label for="pNumbers">Key numbers funders ask for</label>
+        <p class="why">Keep the figures you look up every time in one spot: enrollment, % of students on tuition assistance, free/reduced lunch proxy if used, annual tech budget.</p>
+        <textarea id="pNumbers" placeholder="Enrollment: &#10;Students receiving tuition assistance: &#10;Annual technology budget: &#10;EIN / nonprofit status: "></textarea>
+        <div class="row"><button class="btn secondary small" data-copy="pNumbers">Copy</button></div>
+      </div>
+
+      <div class="profile-field">
+        <label for="pContact">Grant contact &amp; DOC approval contact</label>
+        <p class="why">Who at the school owns grants, and who at the diocese receives approval requests — so the approval step never stalls on “who do I send this to?”</p>
+        <textarea id="pContact" placeholder="School contact: &#10;Principal approval: Chris Cusack&#10;DOC contact for grant approvals: "></textarea>
+        <div class="row"><button class="btn secondary small" data-copy="pContact">Copy</button></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px">
+        <button class="btn" id="downloadProfile">Download profile (.txt)</button>
+      </div>
+      <p style="color:var(--muted);font-size:15.5px;margin:14px 0 0">Your pipeline and profile save automatically in this browser, so they'll be here the next time you open the page. Use Download to keep a copy you can share or move to another computer.</p>
+    </div>
+  </section>
+
+  <!-- ============ DOC APPROVAL ============ -->
+  <section class="panel" id="panel-doc" role="tabpanel" aria-labelledby="tab-doc">
+    <div class="section-head" style="margin-top:6px">
+      <h2>How a grant moves — with DOC approval built in</h2>
+      <p>The diocese oversees all grant submissions, so this app is deliberately <strong>not</strong> an auto-submitter. It drafts and organizes; a person approves; then a person submits. That keeps the school inside the DOC's process instead of around it.</p>
+    </div>
+
+    <div class="card">
+      <ul class="steps">
+        <li><span class="dot" aria-hidden="true">1</span><p><span class="t">Researching — </span><span class="d">Find the opportunity, confirm eligibility and the real deadline on the funder's own site, and add it to the pipeline.</span></p></li>
+        <li><span class="dot" aria-hidden="true">2</span><p><span class="t">Drafting — </span><span class="d">Build the application from the School Profile: mission, enrollment, needs statement, budget. Same paragraphs, new funder.</span></p></li>
+        <li><span class="dot" aria-hidden="true">3</span><p><span class="t">Needs DOC Approval — the gate. </span><span class="d">The draft goes to the Diocese of Charleston for review. Nothing is submitted from the previous stages, and the pipeline won't advance a grant past this point without it.</span></p></li>
+        <li><span class="dot" aria-hidden="true">4</span><p><span class="t">Ready to Submit — </span><span class="d">DOC approval is in hand. Submit through the funder's own portal (each funder has a different one — there's no single form to auto-fill).</span></p></li>
+        <li><span class="dot" aria-hidden="true">5</span><p><span class="t">Submitted → Awarded / Closed — </span><span class="d">Track the decision, the award amount, and any reporting the funder requires afterward.</span></p></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:21px;margin-bottom:8px">Before anything goes to the DOC</h3>
+      <ul class="steps">
+        <li><span class="dot" aria-hidden="true">✓</span><p><span class="d">Eligibility confirmed on the funder's own site — not just a listing or summary.</span></p></li>
+        <li><span class="dot" aria-hidden="true">✓</span><p><span class="d">Deadline is real and current, with enough lead time for diocese review.</span></p></li>
+        <li><span class="dot" aria-hidden="true">✓</span><p><span class="d">Budget adds up and matches what the narrative asks for.</span></p></li>
+        <li><span class="dot" aria-hidden="true">✓</span><p><span class="d">Any match, maintenance, or reporting obligations are named — no surprises after an award.</span></p></li>
+        <li><span class="dot" aria-hidden="true">✓</span><p><span class="d">Principal has seen it before it goes to the diocese.</span></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Sources checked Dec 4, 2026:</strong> USAC E-Rate Get Started; FCC E-Rate program page; Catholic Community Foundation of South Carolina grant applications page; SC Dept. of Education Innovation Grant page; Grants.gov search help; Duke Energy Foundation SC community grant listing.</p>
+    <p>E-Rate details (40% discount, E-Rate Elite, DOC contract) are St. Anne's own program facts. Grant amounts and cycles for other funders change — verify on the funder's site before applying.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STAGES = ["Researching","Drafting","Needs DOC Approval","Ready to Submit","Submitted","Awarded / Closed"];
+  var GATE = 2; // index of "Needs DOC Approval"
+
+  var STORE_KEY = "stannes-grant-manager-v1";
+  var SHEET_URL_KEY = "stannes-grant-manager-sheet-url";
+  var PROFILE_IDS = ["pMission","pAbout","pTech","pNumbers","pContact"];
+
+  /* Sheet connection: the Apps Script web app URL lives in localStorage */
+  var sheetUrl = "";
+  try{ sheetUrl = localStorage.getItem(SHEET_URL_KEY) || ""; }catch(e){}
+  var sheetSchoolName = "St. Anne's Catholic School";
+
+  var defaultGrants = [
+    {
+      id: 1,
+      name: "E-Rate — Internet & Equipment Discounts",
+      funder: "USAC / FCC (via E-Rate Elite)",
+      amount: null,
+      amountNote: "40% discount on internet service + equipment discounts",
+      deadline: "",
+      deadlineNote: "Annual cycle — meeting + forms each year",
+      focus: "Technology",
+      stage: 5,
+      stageLabel: "Active — renews annually",
+      link: "https://www.usac.org/e-rate/get-started/",
+      notes: "Our anchor program. Managed by E-Rate Elite, contracted through the DOC. Each year: meet, review internet costs, submit forms."
+    },
+    {
+      id: 2,
+      name: "SC Innovation Grant",
+      funder: "South Carolina Dept. of Education",
+      amount: null,
+      amountNote: "~$9M total program funding; award sizes vary",
+      deadline: "",
+      deadlineNote: "Last listed cycle closed Jun 30, 2026 — watch for next cycle",
+      focus: "Technology",
+      stage: 0,
+      link: "https://ed.sc.gov/finance/grants/scde-grant-opportunities/fy-202526-innovation-grant/",
+      notes: "SC schools and nonprofits are eligible. Scored on measurable benchmarks and closing achievement gaps — a tech pilot needs student-outcome measures."
+    },
+    {
+      id: 3,
+      name: "Duke Energy Foundation — Community Grant (SC)",
+      funder: "Duke Energy Foundation",
+      amount: 10000,
+      amountNote: "Up to $10,000 (local grants)",
+      deadline: "",
+      deadlineNote: "Rolling — reviewed on an ongoing basis",
+      focus: "STEM",
+      stage: 0,
+      link: "https://grantedai.com/grants/community-grants-south-carolina-duke-energy-foundation-85a42651",
+      notes: "STEM education and workforce readiness are priorities in Duke Energy's SC territory. Verify private-school eligibility on current guidelines before drafting."
+    }
+  ];
+  /* ---- Persistence: grants + school profile live in this browser ---- */
+  var grants = defaultGrants;
+  var nextId = 4;
+  (function loadSaved(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      if(data && Array.isArray(data.grants)){
+        grants = data.grants;
+        nextId = (typeof data.nextId === "number" && data.nextId > 0) ? data.nextId :
+          grants.reduce(function(m,g){ return Math.max(m, g.id||0); }, 0) + 1;
+      }
+      if(data && data.profile){
+        PROFILE_IDS.forEach(function(id){
+          var el = document.getElementById(id);
+          if(el && typeof data.profile[id] === "string") el.value = data.profile[id];
+        });
+      }
+    }catch(e){ /* storage unavailable or unreadable — fall back to the starter data */ }
+  })();
+
+  function save(){
+    try{
+      var profile = {};
+      PROFILE_IDS.forEach(function(id){
+        var el = document.getElementById(id);
+        profile[id] = el ? el.value : "";
+      });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ grants: grants, nextId: nextId, profile: profile }));
+    }catch(e){ /* storage full or blocked — the page still works for this session */ }
+    scheduleSheetSync();
+  }
+
+  /* ---- Google Sheet sync (Apps Script web app, see Code.gs) ----
+     The browser copy above is always written first and kept in every
+     case; the Sheet is an additional shared copy when connected. */
+  var lastSheetPayload = null;
+  var sheetLoadPending = false;
+  var syncTimer = null;
+  var syncInFlight = false;
+  var syncPending = false;
+
+  function setSyncStatus(state){
+    var box = document.getElementById("syncStatus");
+    var txt = document.getElementById("syncStatusText");
+    if(!box || !txt) return;
+    box.classList.remove("ok");
+    box.classList.remove("err");
+    if(state === "sheet"){ box.classList.add("ok"); txt.textContent = "Saved to your sheet"; }
+    else if(state === "error"){ box.classList.add("err"); txt.textContent = "Couldn't reach your sheet — saved in this browser"; }
+    else if(state === "loading"){ txt.textContent = "Loading from your sheet…"; }
+    else { txt.textContent = "Saved in this browser only — sheet not connected"; }
+  }
+
+  /* Map the app's internal grant shape to the Code.gs contract fields:
+     id, name, funder, focus, amount, deadline, stage, docApproved,
+     notes, dateAdded, source. */
+  function serializeGrant(g){
+    return {
+      id: String(g.id),
+      name: g.name || "",
+      funder: g.funder || "",
+      focus: g.focus || "",
+      amount: (g.amount != null && g.amount !== "") ? String(g.amount) : (g.amountNote || ""),
+      deadline: g.deadline || g.deadlineNote || "",
+      stage: g.stageLabel || STAGES[g.stage] || "Researching",
+      docApproved: g.stage > GATE,
+      notes: g.notes || "",
+      dateAdded: g.dateAdded || "",
+      source: g.link || ""
+    };
+  }
+  function deserializeGrant(sg, idx){
+    var g = {
+      name: sg.name || "",
+      funder: sg.funder || "",
+      focus: sg.focus || "General",
+      notes: sg.notes || "",
+      link: sg.source || "",
+      dateAdded: sg.dateAdded || ""
+    };
+    var nid = parseInt(sg.id, 10);
+    g.id = isNaN(nid) ? 1000 + (idx || 0) : nid;
+    var amt = String(sg.amount == null ? "" : sg.amount).trim();
+    var amtNum = amt.replace(/[$,]/g, "");
+    if(amt && /^\d+(\.\d+)?$/.test(amtNum)){ g.amount = parseFloat(amtNum); g.amountNote = ""; }
+    else { g.amount = null; g.amountNote = amt; }
+    var dl = String(sg.deadline || "");
+    if(/^\d{4}-\d{2}-\d{2}$/.test(dl)){ g.deadline = dl; g.deadlineNote = ""; }
+    else { g.deadline = ""; g.deadlineNote = dl; }
+    var st = String(sg.stage || "Researching");
+    var si = STAGES.indexOf(st);
+    if(si >= 0){ g.stage = si; }
+    else { g.stage = 5; g.stageLabel = st; }
+    return g;
+  }
+  function serializeProfile(){
+    function v(id){ var el = document.getElementById(id); return el ? el.value : ""; }
+    return {
+      schoolName: sheetSchoolName,
+      mission: v("pMission"),
+      about: v("pAbout"),
+      techNeeds: v("pTech"),
+      keyNumbers: v("pNumbers"),
+      contact: v("pContact")
+    };
+  }
+  function applyProfile(p){
+    if(!p) return;
+    if(p.schoolName) sheetSchoolName = String(p.schoolName);
+    var map = { mission:"pMission", about:"pAbout", techNeeds:"pTech", keyNumbers:"pNumbers", contact:"pContact" };
+    Object.keys(map).forEach(function(k){
+      var el = document.getElementById(map[k]);
+      if(el && typeof p[k] === "string") el.value = p[k];
+    });
+  }
+  function currentPayload(){
+    return JSON.stringify({ action:"saveAll", grants: grants.map(serializeGrant), profile: serializeProfile() });
+  }
+  function scheduleSheetSync(){
+    if(!sheetUrl){ setSyncStatus("browser"); return; }
+    if(sheetLoadPending) return; /* a load is in flight — don't overwrite the sheet with stale browser data */
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncToSheet, 700);
+  }
+  function syncToSheet(){
+    if(!sheetUrl) return;
+    var payload = currentPayload();
+    if(payload === lastSheetPayload){ setSyncStatus("sheet"); return; }
+    if(syncInFlight){ syncPending = true; return; }
+    syncInFlight = true;
+    fetch(sheetUrl, { method:"POST", headers:{ "Content-Type":"text/plain" }, body: payload })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        syncInFlight = false;
+        if(res && res.ok){ lastSheetPayload = payload; setSyncStatus("sheet"); }
+        else setSyncStatus("error");
+        if(syncPending){ syncPending = false; syncToSheet(); }
+      })
+      .catch(function(){
+        syncInFlight = false;
+        setSyncStatus("error");
+        if(syncPending){ syncPending = false; syncToSheet(); }
+      });
+  }
+  function loadFromSheet(announce){
+    if(!sheetUrl) return;
+    sheetLoadPending = true;
+    fetch(sheetUrl, { method:"GET" })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        sheetLoadPending = false;
+        if(res && res.ok && Array.isArray(res.grants)){
+          grants = res.grants.map(deserializeGrant);
+          nextId = grants.reduce(function(m,g){ return Math.max(m, typeof g.id === "number" ? g.id : 0); }, 0) + 1;
+          if(res.profile) applyProfile(res.profile);
+          lastSheetPayload = currentPayload();
+          setSyncStatus("sheet");
+          render();
+          if(announce) toast("Connected — your grants now load from and save to the sheet.");
+        } else {
+          setSyncStatus("error");
+          scheduleSheetSync();
+          if(announce) toast("Couldn't reach your sheet — check the URL and try again. Your browser copy is safe.");
+        }
+      })
+      .catch(function(){
+        sheetLoadPending = false;
+        setSyncStatus("error");
+        scheduleSheetSync();
+        if(announce) toast("Couldn't reach your sheet — check the URL and try again. Your browser copy is safe.");
+      });
+  }
+
+  var listEl = document.getElementById("grantList");
+  var emptyEl = document.getElementById("emptyList");
+  var filterEl = document.getElementById("filterFocus");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+  }
+  function money(n){ return "$" + n.toLocaleString("en-US"); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var d = new Date(iso + "T12:00:00");
+    if(isNaN(d)) return iso;
+    return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  }
+
+  function renderStats(){
+    var total = grants.length;
+    var value = grants.reduce(function(s,g){ return s + (g.amount||0); },0);
+    var gate = grants.filter(function(g){ return g.stage === GATE; }).length;
+    var active = grants.filter(function(g){ return g.stage === 5; }).length;
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statValue").textContent = money(value);
+    document.getElementById("statGate").textContent = gate;
+    document.getElementById("statActive").textContent = active;
+  }
+
+  function progressHtml(g){
+    var out = '<div class="progress" aria-label="Stage: ' + esc(STAGES[g.stage]) + '">';
+    STAGES.forEach(function(s,i){
+      var cls = "";
+      var label = s;
+      if(i < g.stage){ cls = "done"; label = "✓ " + s; }
+      else if(i === g.stage){ cls = "on"; }
+      if(i === GATE) cls += " gate";
+      out += '<span class="' + cls.trim() + '">' + esc(label) + "</span>";
+    });
+    return out + "</div>";
+  }
+
+  function render(){
+    var f = filterEl.value;
+    var shown = grants.filter(function(g){ return f === "all" || g.focus === f; });
+    listEl.innerHTML = "";
+    shown.forEach(function(g){
+      var card = document.createElement("article");
+      card.className = "grant";
+      var stageName = g.stageLabel || STAGES[g.stage];
+      var amountTxt = g.amount ? money(g.amount) : (g.amountNote || "Varies / not published");
+      var dlTxt = g.deadline ? fmtDate(g.deadline) : (g.deadlineNote || "Not set");
+      var html = "";
+      html += '<div class="badge-row"><span class="badge stage">' + esc(stageName) + '</span>' +
+              '<span class="badge gold">' + esc(g.focus) + "</span></div>";
+      html += "<h3>" + esc(g.name) + "</h3>";
+      html += '<div class="funder">' + esc(g.funder || "") + "</div>";
+      html += '<div class="meta"><span>Amount: <b>' + esc(amountTxt) + "</b></span>" +
+              "<span>Deadline: <b>" + esc(dlTxt) + "</b></span></div>";
+      html += progressHtml(g);
+      if(g.notes) html += '<p class="notes">' + esc(g.notes) + "</p>";
+      if(g.stage === GATE){
+        html += '<div class="gate-note"><b>Waiting on the DOC.</b> This draft needs Diocese of Charleston approval before it can be submitted. Once approval comes back, advance it to “Ready to Submit.”</div>';
+      }
+      html += '<div class="actions">';
+      if(g.link) html += '<a class="btn secondary small" style="text-decoration:none;display:inline-flex;align-items:center" href="' + esc(g.link) + '" target="_blank" rel="noopener">Funder page ↗</a>';
+      html += '<button class="btn secondary small" data-act="back" data-id="' + g.id + '"' + (g.stage===0?" disabled":"") + ">← Back a stage</button>";
+      html += '<button class="btn small" data-act="fwd" data-id="' + g.id + '"' + (g.stage>=5?" disabled":"") + ">Advance →</button>";
+      html += '<button class="btn danger small" data-act="del" data-id="' + g.id + '">Remove</button>';
+      html += "</div>";
+      card.innerHTML = html;
+      listEl.appendChild(card);
+    });
+    emptyEl.hidden = shown.length > 0;
+    renderStats();
+    save();
+  }
+
+  /* Save the school profile as it is typed */
+  PROFILE_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener("input", save);
+  });
+
+  listEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-act]");
+    if(!btn) return;
+    var id = parseInt(btn.getAttribute("data-id"),10);
+    var g = null;
+    for(var i=0;i<grants.length;i++){ if(grants[i].id===id){ g=grants[i]; break; } }
+    if(!g) return;
+    var act = btn.getAttribute("data-act");
+    if(act === "del"){
+      grants = grants.filter(function(x){ return x.id !== id; });
+      toast("Removed “" + g.name + "” from the pipeline.");
+      render();
+    } else if(act === "fwd"){
+      if(g.stage < 5){
+        g.stage++;
+        delete g.stageLabel;
+        if(g.stage === GATE) toast("“" + g.name + "” is now waiting on DOC approval — it can't be submitted until the diocese signs off.");
+        else if(g.stage === 4) toast("“" + g.name + "” marked submitted. Nice work.");
+        else toast("“" + g.name + "” moved to " + STAGES[g.stage] + ".");
+        render();
+      }
+    } else if(act === "back"){
+      if(g.stage > 0){
+        g.stage--;
+        delete g.stageLabel;
+        toast("“" + g.name + "” moved back to " + STAGES[g.stage] + ".");
+        render();
+      }
+    }
+  });
+
+  filterEl.addEventListener("change", render);
+
+  /* Add form */
+  var addForm = document.getElementById("addForm");
+  var toggleAdd = document.getElementById("toggleAdd");
+  toggleAdd.addEventListener("click", function(){
+    var open = addForm.hidden;
+    addForm.hidden = !open;
+    toggleAdd.setAttribute("aria-expanded", String(open));
+    if(open) document.getElementById("fName").focus();
+  });
+  document.getElementById("cancelAdd").addEventListener("click", function(){
+    addForm.hidden = true;
+    toggleAdd.setAttribute("aria-expanded","false");
+  });
+  addForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("fName").value.trim();
+    if(!name){ toast("Give the grant a name first."); return; }
+    var amt = document.getElementById("fAmount").value;
+    grants.push({
+      id: nextId++,
+      name: name,
+      funder: document.getElementById("fFunder").value.trim(),
+      amount: amt ? parseFloat(amt) : null,
+      amountNote: amt ? "" : "Varies / not published",
+      deadline: document.getElementById("fDeadline").value,
+      deadlineNote: "",
+      focus: document.getElementById("fFocus").value,
+      stage: 0,
+      dateAdded: new Date().toISOString().slice(0,10),
+      link: document.getElementById("fLink").value.trim(),
+      notes: document.getElementById("fNotes").value.trim()
+    });
+    addForm.reset();
+    addForm.hidden = true;
+    toggleAdd.setAttribute("aria-expanded","false");
+    filterEl.value = "all";
+    toast("Added “" + name + "” to the pipeline at Researching.");
+    render();
+  });
+
+  /* Add from Find Grants */
+  var sourcePresets = {
+    ccfsc: { name:"Faith and Future Sustainability Endowment Fund", funder:"Catholic Community Foundation of South Carolina", amount:null, amountNote:"$1,000–$25,000 (2026 cycle)", deadline:"2027-06-30", deadlineNote:"", focus:"Technology", link:"https://catholicfoundationsc.org/grant-applications", notes:"Grants to Diocese of Charleston Catholic schools for technology updates, plus structural and environmental measures. 2027 cycle applications open June 1–30, 2027." },
+    scde: { name:"SC Innovation Grant", funder:"South Carolina Dept. of Education", amount:null, amountNote:"~$9M total program funding; award sizes vary", deadlineNote:"Watch SCDE for the next cycle", focus:"Technology", link:"https://ed.sc.gov/finance/grants/scde-grant-opportunities/fy-202526-innovation-grant/", notes:"Added from Find Grants. Confirm the next cycle dates on the SCDE page." },
+    duke: { name:"Duke Energy Foundation — Community Grant (SC)", funder:"Duke Energy Foundation", amount:10000, amountNote:"Up to $10,000 (local grants)", deadlineNote:"Rolling", focus:"STEM", link:"https://grantedai.com/grants/community-grants-south-carolina-duke-energy-foundation-85a42651", notes:"Added from Find Grants. Verify private-school eligibility on current guidelines." },
+    grantsgov: { name:"Grants.gov — saved search watch", funder:"Federal (Grants.gov)", amount:null, amountNote:"Varies by opportunity", deadlineNote:"Ongoing — saved searches email new matches", focus:"Technology", link:"https://www.grants.gov/help/search-grants/search-grants-tab", notes:"Set up saved searches for education technology / STEM with nonprofit eligibility." }
+  };
+  document.querySelectorAll("[data-add-source]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var p = sourcePresets[btn.getAttribute("data-add-source")];
+      if(!p) return;
+      var exists = grants.some(function(g){ return g.name === p.name; });
+      if(exists){ toast("“" + p.name + "” is already in your pipeline."); switchTab("pipeline"); return; }
+      var g = { id: nextId++, stage: 0, deadline: "", dateAdded: new Date().toISOString().slice(0,10) };
+      Object.keys(p).forEach(function(k){ g[k] = p[k]; });
+      grants.push(g);
+      toast("Added “" + p.name + "” to the pipeline.");
+      switchTab("pipeline");
+      render();
+    });
+  });
+
+  /* CSV export */
+  document.getElementById("exportCsv").addEventListener("click", function(){
+    var rows = [["Grant","Funder","Focus","Stage","Amount","Deadline","Notes"]];
+    grants.forEach(function(g){
+      rows.push([g.name, g.funder||"", g.focus, g.stageLabel||STAGES[g.stage],
+        g.amount ? g.amount : (g.amountNote||""), g.deadline || g.deadlineNote || "", g.notes||""]);
+    });
+    var csv = rows.map(function(r){
+      return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
+    }).join("\n");
+    download("st-annes-grant-pipeline.csv", csv, "text/csv");
+    toast("Pipeline downloaded as a spreadsheet-ready CSV.");
+  });
+
+  function download(filename, text, type){
+    var blob = new Blob([text], {type: type + ";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  }
+
+  /* Profile copy + download */
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ta = document.getElementById(btn.getAttribute("data-copy"));
+      var text = ta.value.trim();
+      if(!text){ toast("That section is still empty — write or paste something first."); ta.focus(); return; }
+      function done(){ toast("Copied — paste it straight into the application."); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){ ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy didn't work — select the text and copy it manually."); } }
+    });
+  });
+  document.getElementById("downloadProfile").addEventListener("click", function(){
+    var parts = [
+      ["Mission statement","pMission"],
+      ["About the school","pAbout"],
+      ["Technology needs statement","pTech"],
+      ["Key numbers","pNumbers"],
+      ["Grant contact & DOC approval contact","pContact"]
+    ];
+    var out = "ST. ANNE'S CATHOLIC SCHOOL — GRANT PROFILE\nDownloaded from the Grant Management app\n\n";
+    parts.forEach(function(p){
+      var v = document.getElementById(p[1]).value.trim();
+      out += "== " + p[0].toUpperCase() + " ==\n" + (v || "(not filled in yet)") + "\n\n";
+    });
+    download("st-annes-school-profile.txt", out, "text/plain");
+    toast("School profile downloaded.");
+  });
+
+  /* Tabs */
+  function switchTab(name){
+    document.querySelectorAll(".tab-btn").forEach(function(b){
+      b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === name));
+    });
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active", p.id === "panel-" + name);
+    });
+  }
+  document.querySelectorAll(".tab-btn").forEach(function(b){
+    b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+  });
+
+  /* Sheet connection: Connect / Save button */
+  var sheetUrlInput = document.getElementById("sheetUrl");
+  if(sheetUrlInput) sheetUrlInput.value = sheetUrl;
+  document.getElementById("sheetConnect").addEventListener("click", function(){
+    var url = sheetUrlInput.value.trim();
+    sheetUrl = url;
+    lastSheetPayload = null;
+    try{
+      if(url) localStorage.setItem(SHEET_URL_KEY, url);
+      else localStorage.removeItem(SHEET_URL_KEY);
+    }catch(e){ /* storage unavailable — the URL works for this visit only */ }
+    if(!url){
+      setSyncStatus("browser");
+      toast("Sheet disconnected — data now saves in this browser only.");
+      return;
+    }
+    setSyncStatus("loading");
+    toast("Connecting to your sheet…");
+    loadFromSheet(true);
+  });
+
+  /* On load: if a sheet URL is saved, the Sheet is the source of truth;
+     otherwise (or if it can't be reached) the browser copy is used. */
+  if(sheetUrl){
+    setSyncStatus("loading");
+    render();
+    loadFromSheet(false);
+  } else {
+    setSyncStatus("browser");
+    render();
+  }
+})();
+</script>
+</body>
+</html>
